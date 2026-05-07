@@ -1,0 +1,136 @@
+@{
+    ViewData["Title"] = "Hasta Paneli";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SmartDent</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        main {
+            flex: 1 0 auto;
+            padding-bottom: 60px;
+        }
+        footer {
+            flex-shrink: 0;
+            width: 100%;
+            background-color: #e9ecef;
+            text-align: center;
+            padding: 1rem 0;
+            border-top: 1px solid #dee2e6;
+        }
+        .card {
+            margin-bottom: 1.5rem;
+        }
+        .card-header {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .img-fluid {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="/">
+                    <img src="/uploads/icon.png" alt="SmartDent Logo" width="40" height="40" class="me-2">
+                    SmartDent - Hasta Paneli
+                </a>
+                <div class="navbar-nav">
+                    <a class="nav-link" href="/">Home</a>
+                    <a class="nav-link" href="/Home/Privacy">Privacy</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mt-4">
+        <h1 class="text-center mb-4">Hoş Geldiniz, @ViewBag.FullName</h1>
+
+        <div class="card shadow-sm">
+            <div class="card-header">Kişisel Bilgiler</div>
+            <div class="card-body">
+                <p><strong>Ad Soyad:</strong> @ViewBag.FullName</p>
+                <p><strong>Doğum Tarihi:</strong> @ViewBag.BirthDate</p>
+                <p><strong>Telefon:</strong> @ViewBag.Phone</p>
+                <p><strong>Email:</strong> @ViewBag.Email</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header">Hastalık Geçmişi</div>
+            <div class="card-body">
+                @if (ViewBag.DiseaseHistory != null && ((List<(string Disease, string Date)>)ViewBag.DiseaseHistory).Any())
+                {
+                    <ul class="list-unstyled">
+                        @foreach (var history in (List<(string Disease, string Date)>)ViewBag.DiseaseHistory)
+                        {
+                            <li>@history.Disease (@history.Date)</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted">Henüz hastalık geçmişi bulunmamaktadır.</p>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header">Röntgen Görselleri</div>
+            <div class="card-body">
+                <div class="row">
+                    @if (ViewBag.XRayImages != null)
+                    {
+                        var xRayImages = (List<SmartDentWeb.Entity.XRayImage>)ViewBag.XRayImages;
+                        if (xRayImages.Any())
+                        {
+                            foreach (var xRay in xRayImages)
+                            {
+                                <div class="col-md-4 mb-3">
+                                    <img src="@xRay.ProcessedImagePath" class="img-fluid rounded" alt="Röntgen">
+                                    <p class="text-muted text-center mt-2">@xRay.UploadDate.ToString("dd.MM.yyyy")</p>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted">Henüz röntgen görüntüsü bulunmamaktadır.</p>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">Röntgen görüntüleri yüklenemedi.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p class="mb-0">© 2025 - SmartDentWeb - <a href="/Home/Privacy">Privacy</a></p>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Diş Hekimi Paneli";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - SmartDent</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SmartDent.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-primary-subtle border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" href="#">
+                    <img src="/uploads/icon.png" class="rounded-circle me-2" width="40" height="40" alt="Logo" />
+                    SmartDent
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mt-5">
+        <h1 class="mb-4 text-primary fw-bold text-center">Diş Hekimi Paneli</h1>
+
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow-lg mb-4">
+                    <div class="card-header bg-primary text-white fw-semibold">
+                        Röntgen Yükle ve Hastalık Tespit Et
+                    </div>
+                    <div class="card-body">
+                        @if (ViewData["Error"] != null)
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                @ViewData["Error"]
+                            </div>
+                        }
+                        <form enctype="multipart/form-data" method="post" asp-controller="Dentist" asp-action="UploadXray">
+                            <div class="mb-3">
+                                <label for="patientName" class="form-label">Hasta Adı Soyadı</label>
+                                <input type="text" class="form-control" id="patientName" name="PatientName" placeholder="Örn: Ali Yılmaz" required />
+                            </div>
+                            <div class="mb-3">
+                                <label for="xrayFile" class="form-label">Röntgen Dosyası Yükle</label>
+                                <input type="file" class="form-control" id="xrayFile" name="XrayFile" accept="image/*" required />
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Gönder ve Tespit Et</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sonuç Bölümü -->
+        @if (ViewData["Predictions"] != null)
+        {
+            var predictions = (List<Dictionary<string, object>>)ViewData["Predictions"];
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="card shadow-lg mb-4">
+                        <div class="card-header bg-success text-white fw-semibold">
+                            Tespit Sonucu
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Hasta Adı:</strong> @ViewData["PatientName"]</p>
+                            <p><strong>Tahmini Hastalık (Kullanıcı):</strong> @(ViewData["DiseaseInput"] ?? "Belirtilmedi")</p>
+                            <p><strong>Yüklenen Röntgen:</strong> <a href="@ViewData["XrayPath"]" target="_blank">Görüntüle</a></p>
+                            <p><strong>İşlenmiş Röntgen (Tespitlerle Birlikte):</strong> <a href="@ViewData["ProcessedImagePath"]" target="_blank">Görüntüle</a></p>
+                            
+                            <!-- İşlenmiş görüntüyü doğrudan göster -->
+                            <div class="text-center mb-3">
+                                <img src="@ViewData["ProcessedImagePath"]" class="img-fluid rounded" alt="İşlenmiş Röntgen" style="max-width: 100%; height: auto;" />
+                            </div>
+
+                            <!-- Tahmin sonuçlarını tablo olarak göster -->
+                            @if (predictions.Any())
+                            {
+                                <h5 class="fw-semibold">Modelin Tespitleri:</h5>
+                                <table class="table table-bordered table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Hastalık</th>
+                                            <th>Güven Skoru</th>
+                                            <th>Kutu Koordinatları</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var prediction in predictions)
+                                        {
+                                            <tr>
+                                                <td>@prediction["label"]</td>
+                                                <td>@(((double)prediction["score"]).ToString("P2"))</td>
+                                                <td>@Newtonsoft.Json.JsonConvert.SerializeObject(prediction["box"])</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <p><strong>Modelin Tahmini:</strong> Herhangi bir hastalık tespit edilmedi.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row justify-content-center">
+            <div class="col-md-5 mb-4">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white fw-semibold">
+                        Randevularım
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">09:00 - Ayşe Demir (Dolgu)</li>
+                            <li class="list-group-item">10:30 - Mehmet Yılmaz (Kontrol)</li>
+                            <li class="list-group-item">14:00 - Elif Arslan (Diş Çekimi)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5 mb-4">
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white fw-semibold">
+                        Mevcut Hastalar
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ad Soyad</th>
+                                    <th>Hastalık</th>
+                                    <th>Röntgen</th>
+                                    <th>Tarih</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Ali Yılmaz</td>
+                                    <td>Çürük</td>
+                                    <td><a href="/uploads/xray1.jpg" target="_blank">Görüntüle</a></td>
+                                    <td>2025-05-17</td>
+                                </tr>
+                                <tr>
+                                    <td>Elif Kaya</td>
+                                    <td>Kontrol</td>
+                                    <td><a href="/uploads/xray2.jpg" target="_blank">Görüntüle</a></td>
+                                    <td>2025-05-14</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="border-top footer text-muted bg-primary-subtle mt-5 py-3">
+        <div class="container text-center">
+            © 2025 - SmartDent
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

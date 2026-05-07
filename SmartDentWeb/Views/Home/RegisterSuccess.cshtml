@@ -1,0 +1,66 @@
+@{
+    ViewData["Title"] = "Kayıt Başarılı";
+}
+
+<style>
+    .success-container {
+        max-width: 600px;
+        margin: 50px auto;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        background-color: #f8f9fa;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .success-title {
+        color: #28a745;
+        text-align: center;
+        font-size: 2rem;
+        margin-bottom: 20px;
+    }
+
+    .info-label {
+        font-weight: bold;
+        color: #555;
+    }
+
+    .info-value {
+        margin-bottom: 15px;
+        color: #333;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 10px 20px;
+        background-color: #007bff;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        transition: background-color 0.3s ease;
+    }
+
+    .back-link:hover {
+        background-color: #0056b3;
+    }
+</style>
+
+<div class="success-container">
+    <h2 class="success-title">✅ Kayıt Başarılı!</h2>
+
+    <div class="info-value">
+        <span class="info-label">Ad Soyad:</span> @ViewBag.FullName
+    </div>
+    <div class="info-value">
+        <span class="info-label">Doğum Tarihi:</span> @ViewBag.BirthDate
+    </div>
+    <div class="info-value">
+        <span class="info-label">Telefon:</span> @ViewBag.Phone
+    </div>
+    <div class="info-value">
+        <span class="info-label">Email:</span> @ViewBag.Email
+    </div>
+
+    <a class="back-link" href="/Home/Index">🏠 Ana Sayfaya Dön</a>
+</div>
